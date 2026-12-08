@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robot Maze · Byte Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3e9;color:#193c32;font:16px "Trebuchet MS",Arial,sans-serif}button,select{font:inherit;color:inherit;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #bd4907;outline-offset:3px}header{background:#193c32;color:#fff9e4;padding:16px max(5vw,20px);display:flex;align-items:center;justify-content:space-between}header b{letter-spacing:2px;font: bold 16px monospace}.mark{color:#c1ed75;font-size:21px;margin-right:10px}header small,.tag,.num{font: bold 12px monospace;letter-spacing:1px}main{max-width:1130px;margin:34px auto;padding:0 22px}h1{font-size:clamp(36px,5vw,62px);letter-spacing:-3px;line-height:1;margin:0}p{line-height:1.5}h2{font-size:20px;margin:0;letter-spacing:-.6px}.intro{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.intro p{margin:9px 0}select{background:#fffcf1;border:2px solid #305346;border-radius:9px;padding:10px;font-weight:bold}.layout{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:start}.panel{border:2px solid #2d4b40;border-radius:16px;background:#fffdf5;box-shadow:0 4px #bec9b2;overflow:hidden}.boardhead,.panelhead{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;gap:8px}.boardhead{background:#e1e9c9}.tag{color:#46634c}.field{padding:16px;background:#b8c99e}.grid{display:grid;background:#719478;border:3px solid #395e50;border-radius:6px;overflow:hidden;position:relative}.tile{aspect-ratio:1;position:relative;background-color:#e0e6bf;border:1px solid #becba0;background-image:radial-gradient(#c1d09e 1px,transparent 1px);background-size:12px 12px}.wall{background:#53856c;border:2px solid #375f50;box-shadow:inset 0 5px #89af7b,inset 0 -5px #416c57}.wall:after{content:'';position:absolute;left:18%;top:32%;width:18%;height:8%;background:#749c79;box-shadow:14px 9px #476f5a}.battery{position:absolute;left:35%;top:27%;width:30%;height:50%;border:3px solid #69481e;background:#ffc956;border-radius:4px;display:grid;place-items:center;font:bold clamp(15px,2.7vw,30px) monospace;color:#775018}.battery:before{content:'';position:absolute;width:50%;height:15%;background:#69481e;bottom:100%}.bot{position:absolute;inset:0;display:grid;place-items:center}.face{position:relative;width:58%;height:48%;border:3px solid #213f45;border-radius:22%;background:#80cfe0;box-shadow:inset 0 -4px #4b9db8,0 3px #759688}.face:before{content:'';position:absolute;inset:17% 10% 25%;background:radial-gradient(circle at 30% 50%,#d6ffdb 13%,transparent 16%),radial-gradient(circle at 70% 50%,#d6ffdb 13%,transparent 16%),#233f46;border-radius:4px}.face:after{content:'';position:absolute;bottom:100%;left:46%;width:12%;height:27%;background:#264746}.dir{position:absolute;inset:0;transform:rotate(var(--angle))}.dir:after{content:'';position:absolute;right:2%;top:42%;width:14%;height:17%;background:#1c5053;clip-path:polygon(0 0,100% 50%,0 100%)}.status{padding:14px 20px;margin:0;font-weight:bold;min-height:52px}.side{display:grid;gap:16px}.tray{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 18px}.block,button.action{border:2px solid #34564a;border-radius:9px;font-weight:bold;padding:10px 12px;box-shadow:0 2px #34564a}.block{cursor:grab}.f{background:#a5dce8}.l{background:#e0c4ef}.r{background:#ffd094}.panelhead small{font-size:13px}.code{padding:0 16px 14px;max-height:340px;min-height:124px;overflow:auto}.empty{border:2px dashed #b4c1ac;border-radius:9px;min-height:105px;display:grid;place-items:center;text-align:center;color:#526956;padding:14px}.row{display:flex;align-items:center;gap:9px;margin:5px 0;border:2px solid transparent;border-radius:8px;padding:6px 8px;cursor:grab}.row.active{border-color:#193c32;box-shadow:inset 5px 0 #193c32}.row strong{flex:1}.row button{background:#ffffff77;border:0;border-radius:5px;min-width:28px;min-height:28px}.controls{border-top:1px solid #c5ceb9;display:flex;gap:8px;padding:14px 16px;flex-wrap:wrap}.action{background:#faf9ed}.run{background:#b9e879!important}.subtle{background:transparent;border:0;text-decoration:underline}.action:disabled,.block:disabled,button:disabled{opacity:.5;cursor:default}.dragover{outline:2px dashed #337653;outline-offset:-3px}.foot{padding:0 20px 15px;font:13px monospace;color:#4c6556}.next{margin:0 20px 15px}.next[hidden]{display:none}@media(max-width:760px){main{margin:22px auto;padding:0 12px}.layout{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.field{padding:10px}.boardhead,.panelhead{padding:13px 15px}.grid{max-width:500px;margin:auto}}
+dialog{width:min(390px,90vw);padding:0;border:3px solid #214b40;border-radius:22px;text-align:center;color:#193c32;background:#fff8d0;box-shadow:0 8px 0 #234e42}
+dialog::backdrop{background:rgba(14,46,39,.58)}
+.prize{background:repeating-conic-gradient(from 5deg at 50% 95%,#ffcc41 0 12deg,#ffe884 12deg 24deg);padding:20px;font-size:60px;border-bottom:2px solid #34564a}
+dialog h2{font-size:36px;margin:20px 8px 0}dialog p{margin:8px 15px 20px}
+.win-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:0 15px 22px}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:pop .28s ease-out}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}}
+
+.b{background:#b7edce}.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tools button{font-size:14px}.pit{background:repeating-linear-gradient(135deg,#ffc84b 0 5px,#563b46 5px 10px)}.pit:before{content:"";position:absolute;inset:12%;background:#352838;border:3px solid #775468;border-radius:5px}.bridge{background:repeating-linear-gradient(0deg,#cd975c 0 19%,#83552f 19% 24%)}.crate{position:absolute;inset:12%;border:3px solid #84491f;border-radius:5px;background:linear-gradient(45deg,transparent 43%,#985825 44% 54%,transparent 55%),linear-gradient(-45deg,#e8ac64 43%,#985825 44% 54%,#e8ac64 55%);box-shadow:inset 0 0 0 2px #ffcd84}
+.workshop{width:min(530px,95vw);max-height:92vh;overflow:auto;padding:20px;background:#fffdf3;text-align:left}.workshop h2{font-size:26px;margin:0}.workshop p{margin:8px 0}.workshop label{font-weight:bold;display:block;margin:10px 0 4px}.workshop input,.workshop textarea{box-sizing:border-box;width:100%;font:inherit;border:2px solid #537466;border-radius:7px;padding:8px}.workshop textarea{height:84px;font:13px monospace}.palette{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.palette button{border:1px solid #527362;border-radius:6px;background:#edf2dd;padding:6px 10px}.palette [aria-pressed=true]{color:white;background:#245d49}.workshop .grid{width:min(100%,390px);margin:12px auto}.workshop .tile{padding:0;color:#19433a;font-weight:bold;font-size:17px}.workshop .controls{padding:12px 0 0}.workshop .note{font-size:14px;color:#405d4e;min-height:1em}.tile:focus-visible{outline-offset:-4px;z-index:1}
+.sizing{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.sizing select{display:block;font-size:15px;padding:5px}.sizing span{align-self:center}.sizing .action{padding:6px 10px}.workshop .note:not(:empty){background:#e0f0d6;border-left:4px solid #46745b;padding:8px}.tools [hidden]{display:none}@supports not (aspect-ratio:1){.tile:before{content:'';display:block;padding-top:100%}}
+@media(pointer:coarse){.block,.row button,.controls button{min-height:44px;touch-action:manipulation}.row button{min-width:36px}}
+</style></head><body><header><b><span class="mark">▦</span>BYTE ARCADE</b><small>CODING PLAYGROUND</small></header><main><div class="intro"><div><h1>Robot Maze</h1><p>Build a program to guide Pip to the battery.</p></div><select id="level" aria-label="Choose a maze"></select></div>
+<p id="startup" role="status" style="background:#fff1bf;padding:12px 16px;border-radius:8px">The interactive maze hasn’t started. If this is a file preview, open the game’s website link in Safari.</p>
+<nav class="tools" aria-label="Maze workshop"><button class="action" id="build">✎ Build a maze</button><button class="action" id="edit" hidden>Edit this maze</button><button class="action" id="deleteMaze" hidden>Delete this maze</button><button class="action" id="share">Share maze</button><button class="action" id="import">Open maze code</button></nav><div class="layout"><section class="panel"><div class="boardhead"><h2 id="title"></h2><span class="tag" id="mission"></span></div><div class="field"><div id="grid" class="grid" role="img"></div></div><p class="status" id="status" role="status"></p><button class="action next run" id="next" hidden>Next maze →</button><div class="foot">▸ The arrow shows which way Pip faces. <span id="tip"></span></div></section>
+<div class="side"><section class="panel"><div class="panelhead"><h2>Command blocks</h2><small>Drag or tap to add</small></div><div class="tray" id="tray"></div></section>
+<section class="panel"><div class="panelhead"><h2>My program</h2><span class="tag" id="count"></span></div><div id="code" class="code" aria-label="Program blocks"></div><div class="controls"><button class="action run" id="run">▶ Run</button><button class="action" id="step">▷ Step</button><button class="action" id="reset">↺ Reset robot</button><button class="subtle" id="clear">Clear</button></div></section></div></div></main>
+<dialog class="workshop" id="builder" aria-labelledby="builderTitle"><h2 id="builderTitle">Maze workshop</h2><label for="mazeName">Maze name</label><input id="mazeName" maxlength="50"><div class="sizing"><label>Width <select id="wide"></select></label><span>×</span><label>Height <select id="tall"></select></label><button class="action" id="resize">Resize</button></div><p>Pick a tile, then tap squares to build your maze. Place one Pip and one battery.</p><div class="palette" id="palette"></div><div class="grid" id="canvas"></div><p class="note" id="buildNote" role="status"></p><div class="controls"><button class="action" id="testDraft">Test maze</button><button class="action run" id="playDraft">Save &amp; play</button><button class="action" id="cancelBuild">Cancel</button></div></dialog>
+<dialog class="workshop" id="exchange" aria-labelledby="exchangeTitle"><h2 id="exchangeTitle"></h2><p id="exchangeHint"></p><label for="mazeCode">Maze code</label><textarea id="mazeCode" spellcheck="false"></textarea><p class="note" id="exchangeNote" role="status"></p><div class="controls"><button class="action run" id="useCode"></button><button class="action" id="closeCode">Close</button></div></dialog>
+<dialog class="workshop" id="deletePrompt" aria-labelledby="deleteTitle" aria-describedby="deleteDetail"><h2 id="deleteTitle">Delete this maze?</h2><p id="deleteDetail"></p><div class="controls"><button class="action" id="keepMaze" autofocus>Keep maze</button><button class="action" id="confirmDelete" style="background:#ffc4ad">Delete maze</button></div></dialog>
+<dialog id="win" aria-labelledby="winTitle" aria-describedby="winDetail"><div class="prize" aria-hidden="true">🏆</div><h2 id="winTitle">Maze complete!</h2><p id="winDetail"></p><div class="win-actions"><button class="action run" id="advance" autofocus>Next maze →</button><button class="action" id="review">See my code</button></div></dialog>
+<script type="text/javascript">
+(function () {
+ var notice=document.getElementById('startup');
+ notice.textContent='Starting Robot Maze…';
+ window.addEventListener('error',function(event){
+  if(!notice.hidden)notice.textContent='Robot Maze could not start. '+(event.message||'Please reload the page in Safari.');
+ });
+}());
+</script>
+<script>
+'use strict';
+const levels=[
+ {name:'Garden path',map:['######','#S..B#','##.###','#...##','######']},
+ {name:'Around the bend',map:['######','#S..##','###.##','#B..##','######']},
+ {name:'Switchback',map:['#######','#S...##','####.##','#....##','#.#####','#...B##','#######']},
+ {name:'Circuit garden',map:['########','#S..#..#','#.#.#.B#','#.#...##','#...#..#','########']},
+ {"name": "Clover crossing", "map": ["#########", "#S......#", "#######.#", "#......B#", "#.#######", "#.......#", "#########"]},
+ {"name": "Pebble park", "map": ["#########", "#.#....S#", "#.#.#####", "#.#....B#", "#.#####.#", "#.......#", "#########"]},
+ {"name": "Firefly forks", "map": ["#########", "#S....#.#", "#####.#.#", "#...#.#B#", "#.#.#.#.#", "#.#.....#", "#########"]},
+ {"name": "Mossy hollow", "map": ["#########", "#B..#..S#", "#.#.#.###", "#.#.#.#.#", "#.###.#.#", "#.......#", "#########"]},
+ {"name": "Comet canyon", "map": ["#########", "#..B..#S#", "#.###.#.#", "#.#...#.#", "#.#.###.#", "#.#.....#", "#.#######", "#.......#", "#########"]},
+ {"name": "Lantern lanes", "map": ["###########", "#S..#.....#", "###.###.#.#", "#.#...#.#.#", "#.###.#.###", "#.....#...#", "#.#######.#", "#....B....#", "###########"]},
+ {"name": "Moonbase tunnels", "map": ["###########", "#.....#...#", "#.###.###.#", "#B..#.....#", "###.#####.#", "#...#...#.#", "#.###.#.###", "#.....#..S#", "###########"]},
+ {"name": "Starlight station", "map": ["###########", "#.#.......#", "#.#.###.#.#", "#.....#.#.#", "#######.#.#", "#.....#.#B#", "#.###.#.#.#", "#S#.....#.#", "###########"]},
+ {name:'Trapdoor bridge',map:['########','#SCT..B#','########']},
+ {name:'Back it up',map:['########','#BTCS..#','########']}
+];
+const builtinCount=levels.length;
+const storageKey='byte-arcade-custom-mazes-v1';
+function validateMaze(value){
+ if(!value||typeof value.name!=='string'||!value.name.trim()||value.name.length>50)throw Error('Give your maze a name (up to 50 characters).');
+ const map=value.map;
+ if(!Array.isArray(map)||map.length<3||map.length>15||typeof map[0]!=='string'||map[0].length<3||map[0].length>15||
+ !map.every(row=>typeof row==='string'&&row.length===map[0].length&&/^[#.SBCT]+$/.test(row)))throw Error('This maze has an invalid board.');
+ for(const [mark,name] of [['S','Pip'],['B','battery']])if(map.join('').split(mark).length!==2)throw Error('Place exactly one '+name+' on the board.');
+ return {name:value.name.trim(),map:map.slice()};
+}
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');for(const item of saved){try{levels.push(validateMaze(item))}catch{}}}catch{}
+const labels={f:'Forward',b:'Move back',l:'Turn left',r:'Turn right'}, icons={f:'↑',b:'↓',l:'↶',r:'↷'};
+const dirs=[[1,0],[0,1],[-1,0],[0,-1]], names=['right','down','left','up'];
+const el=id=>document.getElementById(id);
+const programs=levels.map(()=>[]);
+let level=0,program,x,y,dir,pc,active,timer=null,ended=false,drag=null;
+let terrain=[];
+const covered=new Set();
+function decorate(cell,v){
+ if(v==='#')cell.classList.add('wall');
+ if(v==='T')cell.classList.add('pit');
+ if(v==='=')cell.classList.add('bridge');
+ if(v==='C')cell.innerHTML='<span class="crate"></span>';
+ if(v==='B')cell.innerHTML='<span class="battery">ϟ</span>';
+}
+function drawBoard(){
+ const map=terrain,grid=el('grid');grid.style.gridTemplateColumns='repeat('+map[0].length+',1fr)';grid.textContent='';
+ map.forEach((line,row)=>Array.from(line).forEach((v,col)=>{const cell=document.createElement('div');cell.className='tile';decorate(cell,v);
+ if(row===y&&col===x)cell.innerHTML='<span class="bot"><span class="face"></span><span class="dir" style="--angle:'+dir*90+'deg"></span></span>';
+ grid.append(cell)}));grid.setAttribute('aria-label','Maze. Pip at row '+(y+1)+', column '+(x+1)+', facing '+names[dir]+'.');
+}
+function celebrate(){
+ const last=level===levels.length-1;
+ el('winDetail').textContent='Pip collected the battery in '+levels[level].name+'!';
+ el('advance').textContent=last?'Choose a maze':'Next maze →';
+ el('win').showModal();
+}
+el('review').onclick=()=>el('win').close();
+el('advance').onclick=()=>{
+ el('win').close();
+ if(level===levels.length-1){el('level').focus();return}
+ choose(level+1);
+};
+function stop(){clearTimeout(timer);timer=null}
+function reset(){stop();if(el('win').open)el('win').close();const map=levels[level].map;covered.clear();terrain=map.map(row=>Array.from(row));y=map.findIndex(s=>s.includes('S'));x=map[y].indexOf('S');dir=0;pc=0;active=-1;ended=false;el('next').hidden=true;el('status').textContent='Pip is ready, facing right.';drawBoard();render()}
+function render(){const code=el('code');code.textContent='';el('count').textContent=program.length+' BLOCK'+(program.length===1?'':'S');
+ if(!program.length)code.innerHTML='<div class="empty">Drop your first command here</div>';
+ program.forEach((k,i)=>{const row=document.createElement('div');row.className='row '+k+(i===active?' active':'');row.draggable=timer===null;row.dataset.index=i;
+ row.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span><strong>'+icons[k]+' '+labels[k]+'</strong>';
+ [['↑','Move up',-1],['↓','Move down',1],['×','Remove',0]].forEach(([symbol,label,delta])=>{const b=document.createElement('button');b.textContent=symbol;b.setAttribute('aria-label',label+' block '+(i+1));b.disabled=timer!==null||(delta===-1&&i===0)||(delta===1&&i===program.length-1);b.onclick=()=>{program.splice(i,1);if(delta)program.splice(i+delta,0,k);reset()};row.append(b)});row.ondragstart=e=>startDrag(e,{index:i});code.append(row)});
+ el('run').disabled=el('step').disabled=!program.length||timer!==null;el('clear').disabled=!program.length||timer!==null;
+ for(const b of el('tray').children){b.disabled=timer!==null;b.draggable=timer===null}
+}
+function tick(){const k=program[pc];active=pc++;let msg='Block '+pc+' · '+labels[k]+'.';
+ if(k==='f'||k==='b'){
+  const sign=k==='b'?-1:1,dx=dirs[dir][0]*sign,dy=dirs[dir][1]*sign;
+  const nx=x+dx,ny=y+dy,tile=(terrain[ny]||[])[nx];
+  if(!tile||tile==='#'){ended=true;msg='Bump! Block '+pc+' points into a wall.'}
+  else if(tile==='C'){
+   const beyond=(terrain[ny+dy]||[])[nx+dx];
+   if(!['.','S','T','='].includes(beyond)){ended=true;msg='Crate stuck! It needs an empty square or a trapdoor ahead.'}
+   else{
+    const key=nx+','+ny;
+    terrain[ny][nx]=covered.has(key)?'=':'.';
+    if(beyond==='T'){terrain[ny+dy][nx+dx]='=';covered.add((nx+dx)+','+(ny+dy));msg='Bridge built! Pip can cross safely.'}
+    else terrain[ny+dy][nx+dx]='C';
+    x=nx;y=ny;
+   }
+  }else{
+   x=nx;y=ny;
+   if(tile==='T'){ended=true;msg='Trapdoor! Push a crate into it before Pip crosses.'}
+   if(tile==='B'){ended=true;msg='Battery collected! You solved '+levels[level].name+'.';el('next').hidden=level===levels.length-1;celebrate()}
+  }
+ }
+ else dir=(dir+(k==='l'?3:1))%4;
+ if(!ended&&pc===program.length){ended=true;msg='Pip needs more directions to reach the battery.'}
+ if(ended)stop();el('status').textContent=msg;drawBoard();render();const list=el('code'),current=list.querySelector('.active');
+ if(current){const item=current.getBoundingClientRect(),bounds=list.getBoundingClientRect();
+  if(item.bottom>bounds.bottom)list.scrollTop+=item.bottom-bounds.bottom;
+  else if(item.top<bounds.top)list.scrollTop-=bounds.top-item.top;
+ }
+}
+function loop(){timer=setTimeout(()=>{tick();if(!ended)loop()},480)}
+function startDrag(e,data){drag=data;e.dataTransfer.setData('text/plain',JSON.stringify(data));e.dataTransfer.effectAllowed=data.key?'copy':'move'}
+function choose(i){level=i;program=programs[i];el('level').value=i;el('title').textContent=levels[i].name;el('mission').textContent=i<builtinCount?'MAZE '+(i+1)+' / '+builtinCount:'CUSTOM MAZE';el('edit').hidden=el('deleteMaze').hidden=i<builtinCount;el('tip').textContent=levels[i].map.some(row=>/[TC]/.test(row))?'Push a crate into a striped trapdoor to build a bridge.':'';reset()}
+levels.forEach((v,i)=>el('level').add(new Option((i+1)+' · '+v.name,i)));el('level').onchange=e=>choose(+e.target.value);
+for(const [k,label] of Object.entries(labels)){const b=document.createElement('button');b.className='block '+k;b.textContent=icons[k]+' '+label;b.onclick=()=>{program.push(k);reset()};b.ondragstart=e=>startDrag(e,{key:k});el('tray').append(b)}
+const code=el('code');code.ondragover=e=>{if(drag&&timer===null){e.preventDefault();code.classList.add('dragover')}};
+code.ondrop=e=>{e.preventDefault();code.classList.remove('dragover');if(!drag||timer!==null)return;const row=e.target.closest('.row');let pos=row?+row.dataset.index+(e.clientY>row.getBoundingClientRect().top+row.offsetHeight/2?1:0):program.length;
+ if(drag.key)program.splice(pos,0,drag.key);else{const from=drag.index;const [k]=program.splice(from,1);program.splice(pos-(from<pos?1:0),0,k)}drag=null;reset()};
+document.addEventListener('dragend',()=>{drag=null;code.classList.remove('dragover')});code.ondragleave=e=>{if(!code.contains(e.relatedTarget))code.classList.remove('dragover')};
+el('step').onclick=()=>{if(ended)reset();tick()};el('run').onclick=()=>{if(ended)reset();loop();render()};el('reset').onclick=reset;el('clear').onclick=()=>{program.length=0;reset()};el('next').onclick=()=>choose(level+1);choose(0);
+const brushes={'.':'Floor','#':'Wall',S:'Pip',B:'Battery',C:'Crate',T:'Trapdoor'};
+let brush='#',draft=[],editing=-1;
+function selectBrush(key){
+ brush=key;
+ for(const button of el('palette').children)button.setAttribute('aria-pressed',String(button.dataset.key===key));
+}
+for(const [key,label] of Object.entries(brushes)){
+ const button=document.createElement('button');button.textContent=label;button.dataset.key=key;
+ button.onclick=()=>selectBrush(key);el('palette').append(button);
+}
+function paintCell(cell,key,row,col){
+ cell.className='tile';cell.textContent='';decorate(cell,key);
+ if(key==='S')cell.textContent='🤖';
+ cell.setAttribute('aria-label','Row '+(row+1)+', column '+(col+1)+': '+brushes[key]);
+}
+function drawDraft(){
+ const canvas=el('canvas');canvas.textContent='';canvas.style.gridTemplateColumns='repeat('+draft[0].length+',1fr)';
+ draft.forEach((line,row)=>line.forEach((value,col)=>{
+  const cell=document.createElement('button');paintCell(cell,value,row,col);
+  cell.onclick=()=>{
+   if(brush==='S'||brush==='B')draft.forEach((line,r)=>line.forEach((v,c)=>{
+    if(v===brush){draft[r][c]='.';paintCell(canvas.children[r*line.length+c],'.',r,c)}
+   }));
+   cancelTest();draft[row][col]=brush;paintCell(cell,brush,row,col);el('buildNote').textContent='';
+  };canvas.append(cell);
+ }));
+}
+function openBuilder(index){
+ stop();render();editing=index;
+ const maze=index>=0?levels[index]:{name:'My maze',map:['#########','#S......#','#.......#','#.......#','#.......#','#......B#','#########']};
+ draft=maze.map.map(row=>Array.from(row));el('mazeName').value=maze.name;el('buildNote').textContent='';
+ cancelTest();syncSize();selectBrush('#');drawDraft();el('builder').showModal();
+}
+function saveMaze(maze,index){
+ if(index<0){index=levels.length;levels.push(maze);programs.push([]);el('level').add(new Option('',index))}
+ else{levels[index]=maze;programs[index]=[]}
+ el('level').options[index].textContent=(index+1)+' · '+maze.name;
+ choose(index);
+ try{localStorage.setItem(storageKey,JSON.stringify(levels.slice(builtinCount)))}
+ catch{el('status').textContent='Ready to play. Keep a maze code to save this design on this device.'}
+}
+el('deleteMaze').onclick=()=>{
+ if(level<builtinCount)return;
+ stop();render();
+ el('deleteDetail').textContent='Remove “'+levels[level].name+'” from your custom mazes?';
+ el('deletePrompt').showModal();
+};
+el('keepMaze').onclick=()=>el('deletePrompt').close();
+el('confirmDelete').onclick=()=>{
+ if(!el('deletePrompt').open||level<builtinCount)return;
+ el('deletePrompt').close();
+ const remaining=levels.slice(builtinCount).filter((_,i)=>i!==level-builtinCount);
+ let message='Custom maze deleted.';
+ try{localStorage.setItem(storageKey,JSON.stringify(remaining))}
+ catch{message='Maze removed for this session. Browser storage is unavailable, so it may return after reloading.'}
+ levels.splice(level,1);programs.splice(level,1);el('level').remove(level);
+ for(let i=level;i<levels.length;i++){
+  const option=el('level').options[i];option.value=i;option.textContent=(i+1)+' · '+levels[i].name;
+ }
+ choose(Math.min(level,levels.length-1));el('status').textContent=message;
+};
+for(const id of ['wide','tall']){
+ for(let size=3;size<=15;size++)el(id).add(new Option(size,size));
+}
+function syncSize(){el('wide').value=draft[0].length;el('tall').value=draft.length}
+el('resize').onclick=()=>{
+ const w=Number(el('wide').value),h=Number(el('tall').value);
+ if(w===draft[0].length&&h===draft.length)return;
+ if((w<draft[0].length||h<draft.length)&&!confirm('Shrink this board? Squares outside the new size will be removed.')){syncSize();return}
+ cancelTest();
+ draft=Array.from({length:h},(_,r)=>Array.from({length:w},(_,c)=>(draft[r]||[])[c]||'.'));
+ drawDraft();el('buildNote').textContent='Board resized to '+w+' × '+h+'.';
+};
+let testRevision=0;
+function cancelTest(){testRevision++;el('testDraft').disabled=false}
+el('builder').addEventListener('close',cancelTest);
+
+// A search state records movable crates, open pits and Pip's walking region.
+// Turning and backing up allow Pip to approach a push from any reachable side.
+async function testRoute(map,isCurrent){
+ const width=map[0].length+2;
+ const border='#'.repeat(width);
+ const tiles=[border,...map.map(row=>'#'+row+'#'),border].join('');
+ const offsets=[1,-1,width,-width];
+ const crates=[],pits=[];
+ for(let i=0;i<tiles.length;i++){
+  if(tiles[i]==='C')crates.push(i);
+  if(tiles[i]==='T')pits.push(i);
+ }
+ const battery=tiles.indexOf('B');
+ const stack=[{pip:tiles.indexOf('S'),crates,pits}];
+ const seen=new Set();let checked=0,slice=performance.now();
+ while(stack.length){
+  if(performance.now()-slice>12){
+   await new Promise(resolve=>setTimeout(resolve,0));
+   if(!isCurrent())return 'cancelled';
+   slice=performance.now();
+  }
+  if(++checked>160000)return 'limit';
+  const state=stack.pop(),boxes=new Set(state.crates),holes=new Set(state.pits);
+  const region=[state.pip],reachable=new Set(region);let anchor=state.pip;
+  for(let i=0;i<region.length;i++){
+   const cell=region[i];if(cell===battery)return 'yes';
+   for(const step of offsets){
+    const next=cell+step;
+    if(tiles[next]==='#'||reachable.has(next)||boxes.has(next)||holes.has(next))continue;
+    reachable.add(next);region.push(next);anchor=Math.min(anchor,next);
+   }
+  }
+  const key=anchor+'|'+state.crates.join(',')+'|'+state.pits.join(',');
+  if(seen.has(key))continue;
+  seen.add(key);
+  for(const box of state.crates){
+   for(const step of offsets){
+    const dest=box+step;
+    if(!reachable.has(box-step)||tiles[dest]==='#'||dest===battery||boxes.has(dest))continue;
+    const moved=state.crates.filter(c=>c!==box);
+    let open=state.pits;
+    if(holes.has(dest))open=open.filter(p=>p!==dest);
+    else{moved.push(dest);moved.sort((a,b)=>a-b)}
+    stack.push({pip:box,crates:moved,pits:open});
+   }
+  }
+ }
+ return 'no';
+}
+el('testDraft').onclick=async()=>{
+ const revision=++testRevision;
+ try{
+  const {map}=validateMaze({name:'Test',map:draft.map(line=>line.join(''))});
+  el('testDraft').disabled=true;el('buildNote').textContent='Checking paths and crate pushes…';
+  const result=await testRoute(map,()=>revision===testRevision);
+  if(revision!==testRevision)return;
+  el('buildNote').textContent={
+   yes:'✓ Solvable! Pip can reach the battery safely.',
+   no:'No safe route yet. Check the walls and leave space behind crates so Pip can push them into trapdoors.',
+   limit:'This puzzle has too many crate arrangements to finish checking. Try fewer crates or a smaller board.'
+  }[result];
+ }catch(error){if(revision===testRevision)el('buildNote').textContent=error.message}
+ finally{if(revision===testRevision)el('testDraft').disabled=false}
+};
+el('build').onclick=()=>openBuilder(-1);
+el('edit').onclick=()=>openBuilder(level);
+el('cancelBuild').onclick=()=>el('builder').close();
+el('playDraft').onclick=()=>{
+ try{const maze=validateMaze({name:el('mazeName').value,map:draft.map(line=>line.join(''))});saveMaze(maze,editing);el('builder').close()}
+ catch(error){el('buildNote').textContent=error.message}
+};
+function encodeMaze(maze){
+ const bytes=new TextEncoder().encode(JSON.stringify(maze));
+ return 'PIP1-'+btoa(String.fromCharCode(...bytes));
+}
+function decodeMaze(code){
+ const text=code.trim();
+ if(!text.startsWith('PIP1-')||text.length>4096)throw Error('Paste the whole maze code, starting with PIP1-.');
+ let value;
+ try{value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(text.slice(5)),c=>c.charCodeAt(0))))}
+ catch{throw Error('This maze code looks incomplete. Try copying it again.')}
+ return validateMaze(value);
+}
+function exchange(sharing){
+ stop();render();
+ const field=el('mazeCode');
+ el('exchangeTitle').textContent=sharing?'Share this maze':'Open a shared maze';
+ el('exchangeHint').textContent=sharing?'Send this code to a friend. They can paste it into “Open maze code” in Robot Maze.':'Paste a friend’s maze code below to play their design.';
+ field.readOnly=sharing;field.value=sharing?encodeMaze(levels[level]):'';el('exchangeNote').textContent='';
+ el('useCode').textContent=sharing?'Copy maze code':'Open & play';
+ el('useCode').onclick=async()=>{
+  if(sharing){try{await navigator.clipboard.writeText(field.value);el('exchangeNote').textContent='Copied! Your maze is ready to share.'}
+   catch{field.focus();field.select();el('exchangeNote').textContent='Code selected. Use your device’s Copy command.'}}
+  else{try{const maze=decodeMaze(field.value);saveMaze(maze,-1);el('exchange').close()}catch(error){el('exchangeNote').textContent=error.message}}
+ };
+ el('exchange').showModal();field.focus();if(sharing)field.select();
+}
+el('share').onclick=()=>exchange(true);el('import').onclick=()=>exchange(false);
+el('closeCode').onclick=()=>el('exchange').close();
+el('startup').hidden=true;
+</script></body></html>
