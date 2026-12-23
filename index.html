@@ -13,12 +13,17 @@ dialog h2{font-size:36px;margin:20px 8px 0}dialog p{margin:8px 15px 20px}
 .workshop{width:min(530px,95vw);max-height:92vh;overflow:auto;padding:20px;background:#fffdf3;text-align:left}.workshop h2{font-size:26px;margin:0}.workshop p{margin:8px 0}.workshop label{font-weight:bold;display:block;margin:10px 0 4px}.workshop input,.workshop textarea{box-sizing:border-box;width:100%;font:inherit;border:2px solid #537466;border-radius:7px;padding:8px}.workshop textarea{height:84px;font:13px monospace}.palette{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.palette button{border:1px solid #527362;border-radius:6px;background:#edf2dd;padding:6px 10px}.palette [aria-pressed=true]{color:white;background:#245d49}.workshop .grid{width:min(100%,390px);margin:12px auto}.workshop .tile{padding:0;color:#19433a;font-weight:bold;font-size:17px}.workshop .controls{padding:12px 0 0}.workshop .note{font-size:14px;color:#405d4e;min-height:1em}.tile:focus-visible{outline-offset:-4px;z-index:1}
 .sizing{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.sizing select{display:block;font-size:15px;padding:5px}.sizing span{align-self:center}.sizing .action{padding:6px 10px}.workshop .note:not(:empty){background:#e0f0d6;border-left:4px solid #46745b;padding:8px}.tools [hidden]{display:none}@supports not (aspect-ratio:1){.tile:before{content:'';display:block;padding-top:100%}}
 @media(pointer:coarse){.block,.row button,.controls button{min-height:44px;touch-action:manipulation}.row button{min-width:36px}}
+.layout>*{min-width:0}.viewport{overflow:auto;max-height:68vh}.viewport .grid{width:var(--board-width,100%);max-width:none;margin:0 auto}.workshop .viewport{margin:12px 0}.zoom{display:flex;align-items:center;gap:8px;padding:8px 16px;font: bold 13px monospace}.zoom button{background:#fffdf5;border:1px solid #537466;border-radius:6px;min-width:36px;min-height:32px}.inventory{margin-left:auto}.p{background:#f8df98}.t{background:#f1bcac}.token{position:absolute;inset:0;display:grid;place-items:center;font-size:64cqi;line-height:1}.tile{container-type:inline-size;min-width:0}.tile .battery{font-size:38cqi}.wall.rock{background:#24483f;border-color:#102c27;box-shadow:inset 0 5px #41685a,inset 0 -5px #16362d}
+.wall.rock:after{background:#34594e;box-shadow:14px 9px #193a32}
+.wall{overflow:hidden}
+.held{position:absolute;top:1%;width:100%;text-align:center;font-size:35cqi;line-height:1;z-index:1;filter:drop-shadow(0 1px 1px #fff)}
+.held+.face{top:12%;height:44%}.held+.face:after{display:none}
 </style></head><body><header><b><span class="mark">▦</span>BYTE ARCADE</b><small>CODING PLAYGROUND</small></header><main><div class="intro"><div><h1>Robot Maze</h1><p>Build a program to guide Pip to the battery.</p></div><select id="level" aria-label="Choose a maze"></select></div>
 <p id="startup" role="status" style="background:#fff1bf;padding:12px 16px;border-radius:8px">The interactive maze hasn’t started. If this is a file preview, open the game’s website link in Safari.</p>
-<nav class="tools" aria-label="Maze workshop"><button class="action" id="build">✎ Build a maze</button><button class="action" id="edit" hidden>Edit this maze</button><button class="action" id="deleteMaze" hidden>Delete this maze</button><button class="action" id="share">Share maze</button><button class="action" id="import">Open maze code</button></nav><div class="layout"><section class="panel"><div class="boardhead"><h2 id="title"></h2><span class="tag" id="mission"></span></div><div class="field"><div id="grid" class="grid" role="img"></div></div><p class="status" id="status" role="status"></p><button class="action next run" id="next" hidden>Next maze →</button><div class="foot">▸ The arrow shows which way Pip faces. <span id="tip"></span></div></section>
+<nav class="tools" aria-label="Maze workshop"><button class="action" id="build">✎ Build a maze</button><button class="action" id="edit" hidden>Edit this maze</button><button class="action" id="deleteMaze" hidden>Delete this maze</button><button class="action" id="share">Share maze</button><button class="action" id="import">Open maze code</button></nav><div class="layout"><section class="panel"><div class="boardhead"><h2 id="title"></h2><span class="tag" id="mission"></span></div><div class="zoom" data-view="grid"><button type="button" aria-label="Zoom out">−</button><output>100%</output><button type="button" aria-label="Zoom in">+</button><span class="inventory" id="inventory"></span></div><div class="field viewport"><div id="grid" class="grid" role="img"></div></div><p class="status" id="status" role="status"></p><button class="action next run" id="next" hidden>Next maze →</button><div class="foot">▸ The arrow shows which way Pip faces. <span id="tip"></span></div></section>
 <div class="side"><section class="panel"><div class="panelhead"><h2>Command blocks</h2><small>Drag or tap to add</small></div><div class="tray" id="tray"></div></section>
 <section class="panel"><div class="panelhead"><h2>My program</h2><span class="tag" id="count"></span></div><div id="code" class="code" aria-label="Program blocks"></div><div class="controls"><button class="action run" id="run">▶ Run</button><button class="action" id="step">▷ Step</button><button class="action" id="reset">↺ Reset robot</button><button class="subtle" id="clear">Clear</button></div></section></div></div></main>
-<dialog class="workshop" id="builder" aria-labelledby="builderTitle"><h2 id="builderTitle">Maze workshop</h2><label for="mazeName">Maze name</label><input id="mazeName" maxlength="50"><div class="sizing"><label>Width <select id="wide"></select></label><span>×</span><label>Height <select id="tall"></select></label><button class="action" id="resize">Resize</button></div><p>Pick a tile, then tap squares to build your maze. Place one Pip and one battery.</p><div class="palette" id="palette"></div><div class="grid" id="canvas"></div><p class="note" id="buildNote" role="status"></p><div class="controls"><button class="action" id="testDraft">Test maze</button><button class="action run" id="playDraft">Save &amp; play</button><button class="action" id="cancelBuild">Cancel</button></div></dialog>
+<dialog class="workshop" id="builder" aria-labelledby="builderTitle"><h2 id="builderTitle">Maze workshop</h2><label for="mazeName">Maze name</label><input id="mazeName" maxlength="50"><div class="sizing"><label>Width <select id="wide"></select></label><span>×</span><label>Height <select id="tall"></select></label><button class="action" id="resize">Resize</button></div><p>Pick a tile, then tap squares to build your maze. Place one Pip and one battery.</p><div class="palette" id="palette"></div><div class="zoom" data-view="canvas"><button type="button" aria-label="Zoom out">−</button><output>100%</output><button type="button" aria-label="Zoom in">+</button></div><div class="viewport"><div class="grid" id="canvas"></div></div><p class="note" id="buildNote" role="status"></p><div class="controls"><button class="action" id="testDraft">Test maze</button><button class="action run" id="playDraft">Save &amp; play</button><button class="action" id="cancelBuild">Cancel</button></div></dialog>
 <dialog class="workshop" id="exchange" aria-labelledby="exchangeTitle"><h2 id="exchangeTitle"></h2><p id="exchangeHint"></p><label for="mazeCode">Maze code</label><textarea id="mazeCode" spellcheck="false"></textarea><p class="note" id="exchangeNote" role="status"></p><div class="controls"><button class="action run" id="useCode"></button><button class="action" id="closeCode">Close</button></div></dialog>
 <dialog class="workshop" id="deletePrompt" aria-labelledby="deleteTitle" aria-describedby="deleteDetail"><h2 id="deleteTitle">Delete this maze?</h2><p id="deleteDetail"></p><div class="controls"><button class="action" id="keepMaze" autofocus>Keep maze</button><button class="action" id="confirmDelete" style="background:#ffc4ad">Delete maze</button></div></dialog>
 <dialog id="win" aria-labelledby="winTitle" aria-describedby="winDetail"><div class="prize" aria-hidden="true">🏆</div><h2 id="winTitle">Maze complete!</h2><p id="winDetail"></p><div class="win-actions"><button class="action run" id="advance" autofocus>Next maze →</button><button class="action" id="review">See my code</button></div></dialog>
@@ -39,45 +44,150 @@ const levels=[
  {name:'Switchback',map:['#######','#S...##','####.##','#....##','#.#####','#...B##','#######']},
  {name:'Circuit garden',map:['########','#S..#..#','#.#.#.B#','#.#...##','#...#..#','########']},
  {"name": "Clover crossing", "map": ["#########", "#S......#", "#######.#", "#......B#", "#.#######", "#.......#", "#########"]},
- {"name": "Pebble park", "map": ["#########", "#.#....S#", "#.#.#####", "#.#....B#", "#.#####.#", "#.......#", "#########"]},
- {"name": "Firefly forks", "map": ["#########", "#S....#.#", "#####.#.#", "#...#.#B#", "#.#.#.#.#", "#.#.....#", "#########"]},
- {"name": "Mossy hollow", "map": ["#########", "#B..#..S#", "#.#.#.###", "#.#.#.#.#", "#.###.#.#", "#.......#", "#########"]},
- {"name": "Comet canyon", "map": ["#########", "#..B..#S#", "#.###.#.#", "#.#...#.#", "#.#.###.#", "#.#.....#", "#.#######", "#.......#", "#########"]},
- {"name": "Lantern lanes", "map": ["###########", "#S..#.....#", "###.###.#.#", "#.#...#.#.#", "#.###.#.###", "#.....#...#", "#.#######.#", "#....B....#", "###########"]},
- {"name": "Moonbase tunnels", "map": ["###########", "#.....#...#", "#.###.###.#", "#B..#.....#", "###.#####.#", "#...#...#.#", "#.###.#.###", "#.....#..S#", "###########"]},
- {"name": "Starlight station", "map": ["###########", "#.#.......#", "#.#.###.#.#", "#.....#.#.#", "#######.#.#", "#.....#.#B#", "#.###.#.#.#", "#S#.....#.#", "###########"]},
+ {"name": "Pebble park", "map": ["#########", "#B#....S#", "#.#.#####", "#.#.....#", "#.#####.#", "#.......#", "#########"]},
+ {"name": "Firefly forks", "map": ["#########", "#S....#B#", "#####.#.#", "#...#.#.#", "#.#.#.#.#", "#.#.....#", "#########"]},
+ {"name": "Mossy hollow", "map": ["#########", "#...#..S#", "#.#.#.###", "#.#B#.#.#", "#.###.#.#", "#.......#", "#########"]},
+ {"name": "Comet canyon", "map": ["#########", "#.....#S#", "#.###.#.#", "#.#...#.#", "#.#.###.#", "#.#.....#", "#.#######", "#......B#", "#########"]},
+ {"name": "Moonbase tunnels", "map": ["###########", "#....B#...#", "#.###.###.#", "#...#.....#", "###.#####.#", "#...#...#.#", "#.###.#.###", "#.....#..S#", "###########"]},
  {name:'Trapdoor bridge',map:['########','#SCT..B#','########']},
- {name:'Back it up',map:['########','#BTCS..#','########']}
+ {name:'Back it up',map:['########','#BTCS..#','########']},
+ {name:'Blast passage',map:['########','#SM.X.B#','########']},
+ {name:'Under lock and key',map:['#######','#SK.DB#','#######']},
+ {name:'The Switchyard Vault',map:[
+  '#############',
+  '#B..#S#....M#',
+  '###D#.#####.#',
+  '#.....T.....#',
+  '#..C..#######',
+  '#.....X....K#',
+  '#..#..#######',
+  '#..X..#######',
+  '#############'
+ ]},
+ {name:'Copper Sluice',map:[
+  '#############',
+  '#M###########',
+  '#..X.....####',
+  '#S##.....T.K#',
+  '#.##..C..####',
+  '#.##.....T.##',
+  '#.##.....####',
+  '#.###########',
+  '#..D.B#######',
+  '#############'
+ ]},
+ {name:'The Crooked Spillway',map:[
+  '###############',
+  '####.##########',
+  '####T####M...##',
+  '##S.....####.##',
+  '##......X.##D##',
+  '#...C...####.##',
+  '##...#..####K##',
+  '##......T....##',
+  '##......#######',
+  '#####..X..B####',
+  '###############'
+ ]},
+ {name:'Twin Lockworks',map:[
+  '################',
+  '#S##############',
+  '#.....##......##',
+  '#..C..##......T#',
+  '#.....T...C...##',
+  '#.....##......##',
+  '#.....T#......##',
+  '###.####......##',
+  '###X########T###',
+  '###.########.###',
+  '###.K.D.B###M###',
+  '################'
+ ]},
+ {name:'The Brass Exchange',map:[
+  '#################',
+  '#####M###########',
+  '##S....###.....##',
+  '##.....X.D.....##',
+  '#T.....###..C..##',
+  '##..C..###.....T#',
+  '##.....###.....##',
+  '###T######.....##',
+  '###.########T####',
+  '###.########M####',
+  '#K......####K####',
+  '############.####',
+  '############.XDB#',
+  '#################'
+ ]},
+ {name:'The Last Waterwheel',map:[
+  '###################',
+  '##S##T#############',
+  '##.....###.......M#',
+  '##..C..###......T##',
+  '##.....###..C.#.###',
+  '##.....T.KD.....###',
+  '##.....###......###',
+  '###.#########T#####',
+  '###X######T##X#####',
+  '###.######......###',
+  '###.##.###..C...###',
+  '#K.....###......TM#',
+  '######.##########.#',
+  '#############B..D.#',
+  '###################'
+ ]}
 ];
 const builtinCount=levels.length;
 const storageKey='byte-arcade-custom-mazes-v1';
 function validateMaze(value){
  if(!value||typeof value.name!=='string'||!value.name.trim()||value.name.length>50)throw Error('Give your maze a name (up to 50 characters).');
  const map=value.map;
- if(!Array.isArray(map)||map.length<3||map.length>15||typeof map[0]!=='string'||map[0].length<3||map[0].length>15||
- !map.every(row=>typeof row==='string'&&row.length===map[0].length&&/^[#.SBCT]+$/.test(row)))throw Error('This maze has an invalid board.');
+ if(!Array.isArray(map)||map.length<3||map.length>20||typeof map[0]!=='string'||map[0].length<3||map[0].length>20||
+ !map.every(row=>typeof row==='string'&&row.length===map[0].length&&/^[#.SBCTMXKD]+$/.test(row)))throw Error('This maze has an invalid board.');
  for(const [mark,name] of [['S','Pip'],['B','battery']])if(map.join('').split(mark).length!==2)throw Error('Place exactly one '+name+' on the board.');
  return {name:value.name.trim(),map:map.slice()};
 }
 try{const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');for(const item of saved){try{levels.push(validateMaze(item))}catch{}}}catch{}
-const labels={f:'Forward',b:'Move back',l:'Turn left',r:'Turn right'}, icons={f:'↑',b:'↓',l:'↶',r:'↷'};
+const labels={f:'Forward',b:'Move back',l:'Turn left',r:'Turn right',p:'Pick up',t:'Throw bomb'}, icons={f:'↑',b:'↓',l:'↶',r:'↷',p:'✋',t:'➤'};
 const dirs=[[1,0],[0,1],[-1,0],[0,-1]], names=['right','down','left','up'];
 const el=id=>document.getElementById(id);
 const programs=levels.map(()=>[]);
 let level=0,program,x,y,dir,pc,active,timer=null,ended=false,drag=null;
-let terrain=[];
+let terrain=[],bombs=0,keys=0;
+const symbols={M:'💣',K:'🔑',D:'🚪'};
+function targetAlong(start,step,at){
+ let pos=start+step;
+ while(at(pos)&&!['#','X','D','C'].includes(at(pos)))pos+=step;
+ return pos;
+}
+document.querySelectorAll('.zoom').forEach(bar=>{
+ let percent=100;
+ const [minus,plus]=bar.querySelectorAll('button'),grid=el(bar.dataset.view);
+ function setZoom(change){
+  percent+=change;grid.style.setProperty('--board-width',percent+'%');
+  bar.querySelector('output').textContent=percent+'%';minus.disabled=percent===50;plus.disabled=percent===250;
+ }
+ minus.onclick=()=>setZoom(-25);plus.onclick=()=>setZoom(25);
+});
 const covered=new Set();
 function decorate(cell,v){
- if(v==='#')cell.classList.add('wall');
+ if(symbols[v]){cell.innerHTML='<span class="token">'+symbols[v]+'</span>'}
+ if(v==='#'||v==='X')cell.classList.add('wall');
+ if(v==='X')cell.classList.add('rock');
  if(v==='T')cell.classList.add('pit');
  if(v==='=')cell.classList.add('bridge');
  if(v==='C')cell.innerHTML='<span class="crate"></span>';
  if(v==='B')cell.innerHTML='<span class="battery">ϟ</span>';
 }
 function drawBoard(){
+ el('inventory').textContent='Bombs '+bombs+' · Keys '+keys;
  const map=terrain,grid=el('grid');grid.style.gridTemplateColumns='repeat('+map[0].length+',1fr)';grid.textContent='';
  map.forEach((line,row)=>Array.from(line).forEach((v,col)=>{const cell=document.createElement('div');cell.className='tile';decorate(cell,v);
- if(row===y&&col===x)cell.innerHTML='<span class="bot"><span class="face"></span><span class="dir" style="--angle:'+dir*90+'deg"></span></span>';
+ if(row===y&&col===x){
+  const items=(keys?symbols.K:'')+(bombs?symbols.M:'');
+  const held=items?'<span class="held">'+items+'</span>':'';
+  cell.innerHTML='<span class="bot">'+held+'<span class="face"></span><span class="dir" style="--angle:'+dir*90+'deg"></span></span>';
+ }
  grid.append(cell)}));grid.setAttribute('aria-label','Maze. Pip at row '+(y+1)+', column '+(x+1)+', facing '+names[dir]+'.');
 }
 function celebrate(){
@@ -93,7 +203,7 @@ el('advance').onclick=()=>{
  choose(level+1);
 };
 function stop(){clearTimeout(timer);timer=null}
-function reset(){stop();if(el('win').open)el('win').close();const map=levels[level].map;covered.clear();terrain=map.map(row=>Array.from(row));y=map.findIndex(s=>s.includes('S'));x=map[y].indexOf('S');dir=0;pc=0;active=-1;ended=false;el('next').hidden=true;el('status').textContent='Pip is ready, facing right.';drawBoard();render()}
+function reset(){stop();if(el('win').open)el('win').close();const map=levels[level].map;covered.clear();bombs=0;keys=0;terrain=map.map(row=>Array.from(row));y=map.findIndex(s=>s.includes('S'));x=map[y].indexOf('S');dir=0;pc=0;active=-1;ended=false;el('next').hidden=true;el('status').textContent='Pip is ready, facing right.';drawBoard();render()}
 function render(){const code=el('code');code.textContent='';el('count').textContent=program.length+' BLOCK'+(program.length===1?'':'S');
  if(!program.length)code.innerHTML='<div class="empty">Drop your first command here</div>';
  program.forEach((k,i)=>{const row=document.createElement('div');row.className='row '+k+(i===active?' active':'');row.draggable=timer===null;row.dataset.index=i;
@@ -102,11 +212,60 @@ function render(){const code=el('code');code.textContent='';el('count').textCont
  el('run').disabled=el('step').disabled=!program.length||timer!==null;el('clear').disabled=!program.length||timer!==null;
  for(const b of el('tray').children){b.disabled=timer!==null;b.draggable=timer===null}
 }
+let audioContext;
+function enableEffects(){
+ try{
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine)return;
+  if(!audioContext)audioContext=new AudioEngine();
+  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+ }catch{audioContext=null}
+}
+// Short filtered noise bursts for metallic clicks, a thud, a latch and a blast.
+function sound(effect){
+ const ctx=audioContext;
+ if(!ctx)return;
+ function burst(delay,duration,frequency,endFrequency,resonance,volume){
+  const start=ctx.currentTime+delay;
+  const buffer=ctx.createBuffer(1,Math.ceil(duration*ctx.sampleRate),ctx.sampleRate);
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+  const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  source.buffer=buffer;
+  filter.type='bandpass';filter.Q.value=resonance;
+  filter.frequency.setValueAtTime(frequency,start);
+  filter.frequency.exponentialRampToValueAtTime(endFrequency,start+duration);
+  gain.gain.setValueAtTime(0,start);
+  gain.gain.linearRampToValueAtTime(volume,start+.004);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
+  source.start(start);
+ }
+ if(effect==='K'){
+  burst(0,.12,6500,5300,10,.65);
+  burst(.045,.19,4300,3900,16,.85);
+ }else if(effect==='M'){
+  burst(0,.16,510,130,1.3,1.1);
+  burst(.035,.09,1400,600,3,.48);
+ }else if(effect==='door'){
+  burst(0,.08,2800,1100,2,.55);
+  burst(.07,.32,850,300,6,.83);
+  burst(.23,.12,320,170,1,.75);
+ }else if(effect==='blast'){
+  burst(0,.17,4900,450,.65,.56);
+  burst(0,.58,600,65,.55,1.25);
+ }
+}
 function tick(){const k=program[pc];active=pc++;let msg='Block '+pc+' · '+labels[k]+'.';
  if(k==='f'||k==='b'){
   const sign=k==='b'?-1:1,dx=dirs[dir][0]*sign,dy=dirs[dir][1]*sign;
   const nx=x+dx,ny=y+dy,tile=(terrain[ny]||[])[nx];
   if(!tile||tile==='#'){ended=true;msg='Bump! Block '+pc+' points into a wall.'}
+  else if(tile==='X'){ended=true;msg='Solid block! Face it and throw a bomb.'}
+  else if(tile==='D'){
+   if(k==='f'&&keys){keys--;sound('door');terrain[ny][nx]='.';x=nx;y=ny;msg='Door unlocked. Pip stepped through.'}
+   else{ended=true;msg=keys?'Face the door and move forward to unlock it.':'Locked door! Pick up a key first.'}
+  }
   else if(tile==='C'){
    const beyond=(terrain[ny+dy]||[])[nx+dx];
    if(!['.','S','T','='].includes(beyond)){ended=true;msg='Crate stuck! It needs an empty square or a trapdoor ahead.'}
@@ -119,12 +278,28 @@ function tick(){const k=program[pc];active=pc++;let msg='Block '+pc+' · '+label
    }
   }else{
    x=nx;y=ny;
+   if(tile==='M'||tile==='K')msg='Use Pick up to collect the '+(tile==='M'?'bomb.':'key.');
    if(tile==='T'){ended=true;msg='Trapdoor! Push a crate into it before Pip crosses.'}
    if(tile==='B'){ended=true;msg='Battery collected! You solved '+levels[level].name+'.';el('next').hidden=level===levels.length-1;celebrate()}
   }
  }
+ else if(k==='p'){
+  const item=terrain[y][x];
+  if(item==='M'||item==='K'){if(item==='M')bombs++;else keys++;sound(item);terrain[y][x]='.';msg=item==='M'?'Bomb collected.':'Key collected.'}
+  else msg='There is nothing here to pick up.';
+ }
+ else if(k==='t'){
+  if(!bombs)msg='Pick up a bomb before throwing.';
+  else{
+   bombs--;
+   const [dx,dy]=dirs[dir],at=n=>(terrain[y+dy*n]||[])[x+dx*n];
+   const n=targetAlong(0,1,at);
+   if(at(n)==='X'){sound('blast');terrain[y+dy*n][x+dx*n]='.';msg='The bomb cleared the solid block!'}
+   else msg=at(n)==='D'?'The door withstood the bomb.':'The bomb cleared no blocks.';
+  }
+ }
  else dir=(dir+(k==='l'?3:1))%4;
- if(!ended&&pc===program.length){ended=true;msg='Pip needs more directions to reach the battery.'}
+ if(!ended&&pc===program.length){ended=true;msg+=' Program finished.'}
  if(ended)stop();el('status').textContent=msg;drawBoard();render();const list=el('code'),current=list.querySelector('.active');
  if(current){const item=current.getBoundingClientRect(),bounds=list.getBoundingClientRect();
   if(item.bottom>bounds.bottom)list.scrollTop+=item.bottom-bounds.bottom;
@@ -133,15 +308,15 @@ function tick(){const k=program[pc];active=pc++;let msg='Block '+pc+' · '+label
 }
 function loop(){timer=setTimeout(()=>{tick();if(!ended)loop()},480)}
 function startDrag(e,data){drag=data;e.dataTransfer.setData('text/plain',JSON.stringify(data));e.dataTransfer.effectAllowed=data.key?'copy':'move'}
-function choose(i){level=i;program=programs[i];el('level').value=i;el('title').textContent=levels[i].name;el('mission').textContent=i<builtinCount?'MAZE '+(i+1)+' / '+builtinCount:'CUSTOM MAZE';el('edit').hidden=el('deleteMaze').hidden=i<builtinCount;el('tip').textContent=levels[i].map.some(row=>/[TC]/.test(row))?'Push a crate into a striped trapdoor to build a bridge.':'';reset()}
+function choose(i){level=i;program=programs[i];el('level').value=i;el('title').textContent=levels[i].name;el('mission').textContent=i<builtinCount?'MAZE '+(i+1)+' / '+builtinCount:'CUSTOM MAZE';el('edit').hidden=el('deleteMaze').hidden=i<builtinCount;const tiles=levels[i].map.join('');el('tip').textContent=[/[TC]/.test(tiles)&&'Push a crate into a trapdoor to build a bridge.',/[MX]/.test(tiles)&&'Stand on a bomb and use Pick up. Face a solid block and use Throw bomb.',/[KD]/.test(tiles)&&'Stand on a key and use Pick up. Move forward into a door to unlock it.'].filter(Boolean).join(' ');reset()}
 levels.forEach((v,i)=>el('level').add(new Option((i+1)+' · '+v.name,i)));el('level').onchange=e=>choose(+e.target.value);
 for(const [k,label] of Object.entries(labels)){const b=document.createElement('button');b.className='block '+k;b.textContent=icons[k]+' '+label;b.onclick=()=>{program.push(k);reset()};b.ondragstart=e=>startDrag(e,{key:k});el('tray').append(b)}
 const code=el('code');code.ondragover=e=>{if(drag&&timer===null){e.preventDefault();code.classList.add('dragover')}};
 code.ondrop=e=>{e.preventDefault();code.classList.remove('dragover');if(!drag||timer!==null)return;const row=e.target.closest('.row');let pos=row?+row.dataset.index+(e.clientY>row.getBoundingClientRect().top+row.offsetHeight/2?1:0):program.length;
  if(drag.key)program.splice(pos,0,drag.key);else{const from=drag.index;const [k]=program.splice(from,1);program.splice(pos-(from<pos?1:0),0,k)}drag=null;reset()};
 document.addEventListener('dragend',()=>{drag=null;code.classList.remove('dragover')});code.ondragleave=e=>{if(!code.contains(e.relatedTarget))code.classList.remove('dragover')};
-el('step').onclick=()=>{if(ended)reset();tick()};el('run').onclick=()=>{if(ended)reset();loop();render()};el('reset').onclick=reset;el('clear').onclick=()=>{program.length=0;reset()};el('next').onclick=()=>choose(level+1);choose(0);
-const brushes={'.':'Floor','#':'Wall',S:'Pip',B:'Battery',C:'Crate',T:'Trapdoor'};
+el('step').onclick=()=>{enableEffects();if(ended)reset();tick()};el('run').onclick=()=>{enableEffects();if(ended)reset();loop();render()};el('reset').onclick=reset;el('clear').onclick=()=>{program.length=0;reset()};el('next').onclick=()=>choose(level+1);choose(0);
+const brushes={'.':'Floor','#':'Wall',S:'Pip',B:'Battery',C:'Crate',T:'Trapdoor',M:'Bomb',X:'Solid block',K:'Key',D:'Door'};
 let brush='#',draft=[],editing=-1;
 function selectBrush(key){
  brush=key;
@@ -170,7 +345,7 @@ function drawDraft(){
 }
 function openBuilder(index){
  stop();render();editing=index;
- const maze=index>=0?levels[index]:{name:'My maze',map:['#########','#S......#','#.......#','#.......#','#.......#','#......B#','#########']};
+ const maze=index>=0?levels[index]:{name:'My maze',map:['#########','#S......#','#.......#','#.......#','#.......#','#.......#','#.......#','#......B#','#########']};
  draft=maze.map.map(row=>Array.from(row));el('mazeName').value=maze.name;el('buildNote').textContent='';
  cancelTest();syncSize();selectBrush('#');drawDraft();el('builder').showModal();
 }
@@ -203,65 +378,92 @@ el('confirmDelete').onclick=()=>{
  choose(Math.min(level,levels.length-1));el('status').textContent=message;
 };
 for(const id of ['wide','tall']){
- for(let size=3;size<=15;size++)el(id).add(new Option(size,size));
+ for(let size=3;size<=20;size++)el(id).add(new Option(size,size));
+ el(id).value=9;
 }
-function syncSize(){el('wide').value=draft[0].length;el('tall').value=draft.length}
+function syncSize(){
+ el('wide').value=draft[0].length;
+ el('tall').value=draft.length;
+}
+function resizeBoard(board,w,h){
+ const oldHeight=board.length,oldWidth=board[0].length;
+ const next=Array.from({length:h},(_,r)=>Array.from({length:w},(_,c)=>{
+  if(!r||!c||r===h-1||c===w-1)return '#';
+  if(r>=oldHeight-1||c>=oldWidth-1)return '.';
+  return board[r][c];
+ }));
+ // Restore displaced start and goal on free interior squares where possible.
+ const note=[];
+ for(const mark of ['S','B']){
+  if(!board.some(row=>row.includes(mark))||next.some(row=>row.includes(mark)))continue;
+  const name=mark==='S'?'Pip':'the battery';
+  const row=mark==='S'?next.findIndex(line=>line.includes('.')):next.map(line=>line.includes('.')).lastIndexOf(true);
+  if(row>=0){
+   const col=mark==='S'?next[row].indexOf('.'):next[row].lastIndexOf('.');
+   next[row][col]=mark;
+  }else if(w===3&&h===3&&['S','B'].includes(next[1][1])){
+   next[1][mark==='S'?0:2]=mark;
+   note.push('Only one interior square fits, so '+name+' uses an edge square.');
+  }else note.push('Place '+name+' on the board.');
+ }
+ return {next,note};
+}
 el('resize').onclick=()=>{
  const w=Number(el('wide').value),h=Number(el('tall').value);
- if(w===draft[0].length&&h===draft.length)return;
- if((w<draft[0].length||h<draft.length)&&!confirm('Shrink this board? Squares outside the new size will be removed.')){syncSize();return}
- cancelTest();
- draft=Array.from({length:h},(_,r)=>Array.from({length:w},(_,c)=>(draft[r]||[])[c]||'.'));
- drawDraft();el('buildNote').textContent='Board resized to '+w+' × '+h+'.';
+ const {next,note}=resizeBoard(draft,w,h);
+ const losesTiles=draft.some((line,r)=>line.some((tile,c)=>!'#.SB'.includes(tile)&&next[r]?.[c]!==tile));
+ if((w<draft[0].length||h<draft.length||losesTiles)&&!confirm('Resize and rebuild the boundary walls? Tiles outside the new interior will be removed.')){syncSize();return}
+ cancelTest();draft=next;drawDraft();
+ el('buildNote').textContent=['Board resized to '+w+' × '+h+'.',...note].join(' ');
 };
 let testRevision=0;
 function cancelTest(){testRevision++;el('testDraft').disabled=false}
 el('builder').addEventListener('close',cancelTest);
 
-// A search state records movable crates, open pits and Pip's walking region.
-// Turning and backing up allow Pip to approach a push from any reachable side.
+// Free turns make every facing available within a connected walkable region.
 async function testRoute(map,isCurrent){
- const width=map[0].length+2;
- const border='#'.repeat(width);
- const tiles=[border,...map.map(row=>'#'+row+'#'),border].join('');
- const offsets=[1,-1,width,-width];
- const crates=[],pits=[];
- for(let i=0;i<tiles.length;i++){
-  if(tiles[i]==='C')crates.push(i);
-  if(tiles[i]==='T')pits.push(i);
- }
- const battery=tiles.indexOf('B');
- const stack=[{pip:tiles.indexOf('S'),crates,pits}];
- const seen=new Set();let checked=0,slice=performance.now();
+ const width=map[0].length+2,border='#'.repeat(width),steps=[1,-1,width,-width];
+ const board=[border,...map.map(row=>'#'+row+'#'),border].join('');
+ const stack=[{board,pos:board.indexOf('S'),bombs:0,keys:0}],seen=new Set();
+ let slice=performance.now(),work=0;
  while(stack.length){
   if(performance.now()-slice>12){
    await new Promise(resolve=>setTimeout(resolve,0));
    if(!isCurrent())return 'cancelled';
    slice=performance.now();
   }
-  if(++checked>160000)return 'limit';
-  const state=stack.pop(),boxes=new Set(state.crates),holes=new Set(state.pits);
-  const region=[state.pip],reachable=new Set(region);let anchor=state.pip;
+  const {board,pos,bombs,keys}=stack.pop(),region=[pos],visited=new Set(region);
   for(let i=0;i<region.length;i++){
-   const cell=region[i];if(cell===battery)return 'yes';
-   for(const step of offsets){
-    const next=cell+step;
-    if(tiles[next]==='#'||reachable.has(next)||boxes.has(next)||holes.has(next))continue;
-    reachable.add(next);region.push(next);anchor=Math.min(anchor,next);
+   const cell=region[i];if(board[cell]==='B')return 'yes';
+   for(const step of steps){
+    const dest=cell+step;
+    if('.SBMK='.includes(board[dest])&&!visited.has(dest)){visited.add(dest);region.push(dest)}
    }
   }
-  const key=anchor+'|'+state.crates.join(',')+'|'+state.pits.join(',');
-  if(seen.has(key))continue;
-  seen.add(key);
-  for(const box of state.crates){
-   for(const step of offsets){
-    const dest=box+step;
-    if(!reachable.has(box-step)||tiles[dest]==='#'||dest===battery||boxes.has(dest))continue;
-    const moved=state.crates.filter(c=>c!==box);
-    let open=state.pits;
-    if(holes.has(dest))open=open.filter(p=>p!==dest);
-    else{moved.push(dest);moved.sort((a,b)=>a-b)}
-    stack.push({pip:box,crates:moved,pits:open});
+  const signature=[Math.min(...region),board,bombs,keys].join('|');
+  if(seen.has(signature))continue;
+  seen.add(signature);work+=board.length;
+  if(work>10000000||stack.length*board.length>10000000)return 'limit';
+  const actions=new Set();
+  function change(cell,value,pos,b,k,extra=-1,other='.'){
+   const id=[cell,pos,extra].join(',');
+   if(actions.has(id))return;actions.add(id);
+   const next=Array.from(board);next[cell]=value;if(extra>=0)next[extra]=other;
+   stack.push({board:next.join(''),pos,bombs:b,keys:k});
+  }
+  for(const cell of region){
+   if(board[cell]==='M')change(cell,'.',cell,bombs+1,keys);
+   if(board[cell]==='K')change(cell,'.',cell,bombs,keys+1);
+   for(const step of steps){
+    const dest=cell+step,tile=board[dest],beyond=dest+step;
+    if(tile==='D'&&keys)change(dest,'.',dest,bombs,keys-1);
+    if(tile==='C'&&'.ST='.includes(board[beyond])){
+     change(dest,'.',dest,bombs,keys,beyond,board[beyond]==='T'?'=':'C');
+    }
+    if(bombs){
+     const hit=targetAlong(cell,step,i=>board[i]);
+     if(board[hit]==='X')change(hit,'.',cell,bombs-1,keys);
+    }
    }
   }
  }
@@ -271,13 +473,13 @@ el('testDraft').onclick=async()=>{
  const revision=++testRevision;
  try{
   const {map}=validateMaze({name:'Test',map:draft.map(line=>line.join(''))});
-  el('testDraft').disabled=true;el('buildNote').textContent='Checking paths and crate pushes…';
+  el('testDraft').disabled=true;el('buildNote').textContent='Checking routes…';
   const result=await testRoute(map,()=>revision===testRevision);
   if(revision!==testRevision)return;
   el('buildNote').textContent={
    yes:'✓ Solvable! Pip can reach the battery safely.',
-   no:'No safe route yet. Check the walls and leave space behind crates so Pip can push them into trapdoors.',
-   limit:'This puzzle has too many crate arrangements to finish checking. Try fewer crates or a smaller board.'
+   no:'No safe route yet. Check obstacles, item placement and space to push crates.',
+   limit:'This puzzle has too many possible routes to finish checking. Try fewer crates or a smaller board.'
   }[result];
  }catch(error){if(revision===testRevision)el('buildNote').textContent=error.message}
  finally{if(revision===testRevision)el('testDraft').disabled=false}
